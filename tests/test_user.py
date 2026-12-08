@@ -26,16 +26,31 @@ def test_get_existed_user():
 
 def test_get_unexisted_user():
     '''Получение несуществующего пользователя'''
-    pass
+    response = client.get("/api/v1/user", params={'email': 'unknown.user@mail.com'})
+    assert response.status_code == 404
 
 def test_create_user_with_valid_email():
     '''Создание пользователя с уникальной почтой'''
-    pass
+    new_user = {'name': 'Nikita Afanasiev', 'email': 'n.s.afanasiev@mail.com'}
+    response = client.post("/api/v1/user", json=new_user)
+    assert response.status_code == 201
+    check = client.get("/api/v1/user", params={'email': new_user['email']})
+    assert check.status_code == 200
+    assert check.json()['name'] == new_user['name']
+    assert check.json()['email'] == new_user['email']
 
 def test_create_user_with_invalid_email():
     '''Создание пользователя с почтой, которую использует другой пользователь'''
-    pass
+    new_user = {'name': 'Ivan Copy', 'email': users[0]['email']}
+    response = client.post("/api/v1/user", json=new_user)
+    assert response.status_code == 409
 
 def test_delete_user():
     '''Удаление пользователя'''
-    pass
+    new_user = {'name': 'Delete Me', 'email': 'delete.me@mail.com'}
+    client.post("/api/v1/user", json=new_user)
+    response = client.delete("/api/v1/user", params={'email': new_user['email']})
+    assert response.status_code == 204
+    check = client.get("/api/v1/user", params={'email': new_user['email']})
+    assert check.status_code == 404
+
